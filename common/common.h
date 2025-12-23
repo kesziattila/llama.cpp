@@ -445,6 +445,7 @@ struct common_params {
     std::vector<std::string> image; // path to image file(s)
     int image_min_tokens = -1;
     int image_max_tokens = -1;
+    int image_max_longer_side = -1;
 
     // finetune
     struct lr_opt lr;

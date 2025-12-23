@@ -111,6 +111,7 @@ mtmd_context_params mtmd_context_params_default() {
         /* warmup            */ true,
         /* image_min_tokens  */ -1,
         /* image_max_tokens  */ -1,
+        /* image_max_longer_side */ -1,
     };
     return params;
 }
@@ -155,6 +156,8 @@ struct mtmd_context {
 
     // TODO @ngxson : add timings
 
+    int image_max_longer_side;
+
     mtmd_context(const char * mmproj_fname,
                    const llama_model * text_model,
                    const mtmd_context_params & ctx_params) :
@@ -162,7 +165,8 @@ struct mtmd_context {
         print_timings(ctx_params.print_timings),
         n_threads    (ctx_params.n_threads),
         media_marker (ctx_params.media_marker),
-        n_embd_text  (llama_model_n_embd_inp(text_model))
+        n_embd_text  (llama_model_n_embd_inp(text_model)),
+        image_max_longer_side(ctx_params.image_max_longer_side)
     {
         if (std::string(ctx_params.image_marker) != MTMD_DEFAULT_IMAGE_MARKER) {
             throw std::runtime_error("custom image_marker is not supported anymore, use media_marker instead");
@@ -177,6 +181,7 @@ struct mtmd_context {
             /* flash_attn_type   */ CLIP_FLASH_ATTN_TYPE_AUTO,
             /* image_min_tokens  */ ctx_params.image_min_tokens,
             /* image_max_tokens  */ ctx_params.image_max_tokens,
+            /* image_max_longer_side */ ctx_params.image_max_longer_side,
             /* warmup            */ ctx_params.warmup,
         };
 
@@ -881,6 +886,10 @@ int mtmd_get_audio_bitrate(mtmd_context * ctx) {
         return -1;
     }
     return clip_get_hparams(ctx->ctx_a)->audio_sample_rate;
+}
+
+int mtmd_get_image_max_longer_side(mtmd_context * ctx) {
+    return ctx->image_max_longer_side;
 }
 
 //

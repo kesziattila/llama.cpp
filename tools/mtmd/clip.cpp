@@ -1734,6 +1734,13 @@ struct clip_model_loader {
         if (ctx_clip.model.modality == CLIP_MODALITY_VISION) {
             img->nx = hparams.warmup_image_size;
             img->ny = hparams.warmup_image_size;
+
+            int max_longer_side = ctx_clip.model.hparams.image_max_longer_side;
+            if (max_longer_side > 0) {
+                if (img->nx > max_longer_side) img->nx = max_longer_side;
+                if (img->ny > max_longer_side) img->ny = max_longer_side;
+            }
+
             LOG_INF("%s: warmup with image size = %d x %d\n", __func__, img->nx, img->ny);
         } else {
             img->nx = hparams.warmup_audio_size;
@@ -1954,6 +1961,7 @@ struct clip_init_result clip_init(const char * fname, struct clip_context_params
             loader.load_hparams(ctx_vision->model, CLIP_MODALITY_VISION);
             loader.load_tensors(*ctx_vision);
             if (ctx_params.warmup) {
+                ctx_vision->model.hparams.image_max_longer_side = ctx_params.image_max_longer_side;
                 loader.warmup(*ctx_vision);
             }
 
@@ -1965,6 +1973,7 @@ struct clip_init_result clip_init(const char * fname, struct clip_context_params
             loader.load_hparams(ctx_audio->model, CLIP_MODALITY_AUDIO);
             loader.load_tensors(*ctx_audio);
             if (ctx_params.warmup) {
+                ctx_audio->model.hparams.image_max_longer_side = ctx_params.image_max_longer_side;
                 loader.warmup(*ctx_audio);
             }
         }

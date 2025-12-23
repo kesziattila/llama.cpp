@@ -92,6 +92,8 @@ struct mtmd_context_params {
     // limit number of image tokens, only for vision models with dynamic resolution
     int image_min_tokens; // minimum number of tokens for image input (default: read from metadata)
     int image_max_tokens; // maximum number of tokens for image input (default: read from metadata)
+
+    int image_max_longer_side; // maximum longer side of the image (default: -1, no resize)
 };
 
 MTMD_API const char * mtmd_default_marker(void);
@@ -121,6 +123,8 @@ MTMD_API bool mtmd_support_audio(mtmd_context * ctx);
 // get audio bitrate in Hz, for example 16000 for Whisper
 // return -1 if audio is not supported
 MTMD_API int mtmd_get_audio_bitrate(mtmd_context * ctx);
+
+MTMD_API int mtmd_get_image_max_longer_side(mtmd_context * ctx);
 
 // mtmd_bitmap
 //

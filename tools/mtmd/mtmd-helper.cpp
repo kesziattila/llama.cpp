@@ -491,7 +491,45 @@ mtmd_bitmap * mtmd_helper_bitmap_init_from_buf(mtmd_context * ctx, const unsigne
             LOG_ERR("%s: failed to decode image bytes\n", __func__);
             return nullptr;
         }
-        result = mtmd_bitmap_init(nx, ny, data);
+
+        int max_longer_side = mtmd_get_image_max_longer_side(ctx);
+        if (max_longer_side > 0 && (nx > max_longer_side || ny > max_longer_side)) {
+            int nx_new, ny_new;
+            if (nx > ny) {
+                nx_new = max_longer_side;
+                ny_new = (int)((float)ny * max_longer_side / nx);
+            } else {
+                ny_new = max_longer_side;
+                nx_new = (int)((float)nx * max_longer_side / ny);
+            }
+
+            LOG_INF("%s: resizing image from %dx%d to %dx%d\n", __func__, nx, ny, nx_new, ny_new);
+
+            // Bilinear resize
+            std::vector<unsigned char> data_new(nx_new * ny_new * 3);
+            for (int y = 0; y < ny_new; y++) {
+                for (int x = 0; x < nx_new; x++) {
+                    float gx = (float)x * (nx - 1) / (nx_new - 1);
+                    float gy = (float)y * (ny - 1) / (ny_new - 1);
+                    int gxi = (int)gx;
+                    int gyi = (int)gy;
+                    float dx = gx - gxi;
+                    float dy = gy - gyi;
+
+                    for (int c = 0; c < 3; c++) {
+                        float val =
+                            (1 - dx) * (1 - dy) * data[(gyi * nx + gxi) * 3 + c] +
+                            dx * (1 - dy)       * data[(gyi * nx + (gxi + 1)) * 3 + c] +
+                            (1 - dx) * dy       * data[((gyi + 1) * nx + gxi) * 3 + c] +
+                            dx * dy             * data[((gyi + 1) * nx + (gxi + 1)) * 3 + c];
+                        data_new[(y * nx_new + x) * 3 + c] = (unsigned char)val;
+                    }
+                }
+            }
+            result = mtmd_bitmap_init(nx_new, ny_new, data_new.data());
+        } else {
+            result = mtmd_bitmap_init(nx, ny, data);
+        }
         stbi_image_free(data);
     }
     return result;
