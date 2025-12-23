@@ -511,8 +511,8 @@ mtmd_bitmap * mtmd_helper_bitmap_init_from_buf(mtmd_context * ctx, const unsigne
                 for (int x = 0; x < nx_new; x++) {
                     float gx = (float)x * (nx - 1) / (nx_new - 1);
                     float gy = (float)y * (ny - 1) / (ny_new - 1);
-                    int gxi = (int)gx;
-                    int gyi = (int)gy;
+                    int gxi = std::min((int)gx, nx - 2);
+                    int gyi = std::min((int)gy, ny - 2);
                     float dx = gx - gxi;
                     float dy = gy - gyi;
 

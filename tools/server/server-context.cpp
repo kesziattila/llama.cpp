@@ -1969,7 +1969,7 @@ private:
             int n_draft_max = slot.get_n_draft_max();
             if (n_draft_max > 0) {
                 if (mctx) {
-0                    // we should never reach this, as speculative is automatically disabled if mmproj is loaded
+                    // we should never reach this, as speculative is automatically disabled if mmproj is loaded
                     GGML_ABORT("not supported by multimodal");
                 }
 
